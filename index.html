@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sevgililer Günü Dijital Mektup ❤️</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(135deg, #ffe4ec 0%, #fff5f5 25%, #ffeef2 50%, #fce4ec 75%, #fff0f3 100%);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== FLOATING HEARTS BACKGROUND ===== */
+    .heart-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 1rem;
+      opacity: 0.3;
+      animation: floatHearts 8s ease-in-out infinite;
+    }
+
+    .heart:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .heart:nth-child(2) { left: 25%; animation-delay: 2s; }
+    .heart:nth-child(3) { left: 50%; animation-delay: 1s; }
+    .heart:nth-child(4) { left: 75%; animation-delay: 3s; }
+    .heart:nth-child(5) { left: 90%; animation-delay: 0.5s; }
+    .heart:nth-child(6) { left: 15%; animation-delay: 4s; }
+    .heart:nth-child(7) { left: 60%; animation-delay: 2.5s; }
+    .heart:nth-child(8) { left: 85%; animation-delay: 1.5s; }
+
+    @keyframes floatHearts {
+      0%, 100% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.3;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===== SITE STRUCTURE ===== */
+    .site-header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3rem 2rem 2rem;
+    }
+
+    .site-title {
+      font-size: clamp(1.5rem, 5vw, 2.25rem);
+      font-weight: 400;
+      color: #8b5a6b;
+      letter-spacing: 0.05em;
+    }
+
+    .site-subtitle {
+      font-size: 0.9rem;
+      color: #b895a1;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      min-height: 60vh;
+    }
+
+    .container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #c9a0a8;
+    }
+
+    /* ===== ENVELOPE WRAPPER ===== */
+    .envelope-wrapper {
+      position: relative;
+      cursor: pointer;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.02);
+    }
+
+    .envelope-wrapper.opened {
+      cursor: default;
+    }
+
+    .envelope-wrapper.opened:hover {
+      transform: scale(1);
+    }
+
+    /* ===== ENVELOPE BODY ===== */
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 200px;
+    }
+
+    @media (max-width: 400px) {
+      .envelope {
+        width: 280px;
+        height: 175px;
+      }
+    }
+
+    /* Envelope back (body) */
+    .envelope-body {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-bottom: 200px solid #f8d7da;
+      filter: drop-shadow(0 8px 20px rgba(200, 100, 120, 0.3));
+    }
+
+    @media (max-width: 400px) {
+      .envelope-body {
+        border-left: 140px solid transparent;
+        border-right: 140px solid transparent;
+        border-bottom: 175px solid #f8d7da;
+      }
+    }
+
+    /* Envelope flap - kapalıyken üstte, açılınca 3D flip */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 100px solid #f5c6cb;
+      transform-origin: 50% 100%;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3; /* Kapalıyken üstte, mektubu kapatsın */
+    }
+
+    @media (max-width: 400px) {
+      .envelope-flap {
+        border-left: 140px solid transparent;
+        border-right: 140px solid transparent;
+        border-top: 87px solid #f5c6cb;
+      }
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(-180deg);
+    }
+
+    /* Envelope front face */
+    .envelope-front {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-bottom: 100px solid #f8d7da;
+      z-index: 2;
+    }
+
+    @media (max-width: 400px) {
+      .envelope-front {
+        border-left: 140px solid transparent;
+        border-right: 140px solid transparent;
+        border-bottom: 87px solid #f8d7da;
+      }
+    }
+
+    /* ===== LETTER ===== */
+    .letter-container {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 280px;
+      z-index: 1;
+      /* Kapalıyken mektup görünmesin */
+      opacity: 0;
+      transition: transform 0.8s ease 0.3s, opacity 0.5s ease 0.3s;
+    }
+
+    @media (max-width: 400px) {
+      .letter-container {
+        width: 240px;
+      }
+    }
+
+    .envelope-wrapper.opened .letter-container {
+      transform: translateX(-50%) translateY(-220px);
+      opacity: 1;
+    }
+
+    .letter {
+      background: linear-gradient(to bottom, #fffbfc 0%, #fff5f7 100%);
+      padding: 2rem;
+      border-radius: 4px;
+      box-shadow: 0 4px 15px rgba(180, 80, 100, 0.2);
+      border: 1px solid rgba(245, 198, 203, 0.5);
+    }
+
+    .letter-text {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #8b4a5a;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1.2s ease 1s;
+      white-space: pre-line;
+    }
+
+    .envelope-wrapper.opened .letter-text {
+      opacity: 1;
+    }
+
+    .letter-text .heart-emoji {
+      display: inline-block;
+      animation: heartbeat 1.2s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* ===== RESET LINK (website-style) ===== */
+    .reset-link {
+      display: none;
+      font-size: 0.95rem;
+      font-family: Georgia, serif;
+      color: #8b5a6b;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .reset-link:hover {
+      color: #a06a7b;
+      border-bottom-color: #f5c6cb;
+    }
+
+    .envelope-wrapper.opened ~ .reset-link {
+      display: inline-block;
+    }
+
+    /* ===== SUBTLE CTA HINT ===== */
+    .hint {
+      font-size: 0.85rem;
+      color: #c9a0a8;
+      margin-top: 0.5rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .envelope-wrapper.opened ~ .hint {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating hearts background -->
+  <div class="heart-container" id="hearts"></div>
+
+  <!-- Site header -->
+  <header class="site-header">
+    <h1 class="site-title">Sevgililer Günü</h1>
+    <p class="site-subtitle">14 Şubat</p>
+  </header>
+
+  <!-- Main content -->
+  <main class="main-content">
+  <div class="container">
+    <!-- Envelope - click to open -->
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope">
+        <!-- Letter (inside envelope initially) -->
+        <div class="letter-container">
+          <div class="letter">
+            <p class="letter-text">
+Sen hayatıma merge olduğun günden beri
+hiçbir bug kalmadı.
+Kalbim sadece senin için compile oluyor <span class="heart-emoji">❤️</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Envelope body (triangle base) -->
+        <div class="envelope-body"></div>
+
+        <!-- Envelope front face -->
+        <div class="envelope-front"></div>
+
+        <!-- Envelope flap (opens on click) -->
+        <div class="envelope-flap"></div>
+      </div>
+    </div>
+
+    <!-- Hint text -->
+    <span class="hint">Zarfa tıkla ❤️</span>
+
+    <!-- Reset link (shown after opening) -->
+    <a href="#" class="reset-link" id="resetLink">Tekrar Aç</a>
+  </div>
+  </main>
+
+  <!-- Site footer -->
+  <footer class="site-footer">
+    <p>❤️ Seninle her gün özel</p>
+  </footer>
+
+  <script>
+    /* ===== DOM ELEMENTS ===== */
+    const envelope = document.getElementById('envelope');
+    const resetLink = document.getElementById('resetLink');
+    const heartsContainer = document.getElementById('hearts');
+
+    /* ===== FLOATING HEARTS ===== */
+    function createHearts() {
+      const heartCount = 8;
+      for (let i = 0; i < heartCount; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'heart';
+        heart.textContent = '❤';
+        heart.style.animationDuration = `${6 + Math.random() * 4}s`;
+        heartsContainer.appendChild(heart);
+      }
+    }
+    createHearts();
+
+    /* ===== OPEN ENVELOPE ===== */
+    envelope.addEventListener('click', function() {
+      if (!envelope.classList.contains('opened')) {
+        envelope.classList.add('opened');
+      }
+    });
+
+    /* ===== RESET ANIMATION ===== */
+    resetLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      envelope.classList.remove('opened');
+    });
+  </script>
+</body>
+</html>
